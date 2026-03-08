@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ilzya.springboot.dao.DeviceDao">
+    <resultMap id="device_with_relations" type="Device">
+        <id column="id" property="id"/>
+        <result column="device_name" property="deviceName"/>
+        <result column="device_code" property="deviceCode"/>
+        <result column="device_type" property="deviceType"/>
+        <result column="status" property="status"/>
+        <result column="purchase_date" property="purchaseDate"/>
+        <result column="price" property="price"/>
+        <result column="dept_id" property="deptId"/>
+        <result column="manager_id" property="managerId"/>
+        <result column="remark" property="remark"/>
+        
+        <association property="dept" javaType="Dept">
+            <id column="dept_id" property="id"/>
+            <result column="dname" property="dname"/>
+            <result column="address" property="address"/>
+            <result column="dept_status" property="status"/>
+        </association>
+        
+        <association property="manager" javaType="Emp">
+            <id column="manager_id" property="id"/>
+            <result column="manager_name" property="ename"/>
+            <result column="manager_phone" property="phone"/>
+            <result column="manager_job" property="job"/>
+        </association>
+    </resultMap>
+
+    <select id="selectDeviceWithRelations" resultMap="device_with_relations">
+        SELECT 
+            d.*,
+            dept.id as dept_id,
+            dept.dname,
+            dept.address,
+            dept.status as dept_status,
+            e.id as manager_id,
+            e.ename as manager_name,
+            e.phone as manager_phone,
+            e.job as manager_job
+        FROM device d
+        LEFT JOIN dept ON d.dept_id = dept.id
+        LEFT JOIN emp e ON d.manager_id = e.id
+    </select>
+</mapper> 

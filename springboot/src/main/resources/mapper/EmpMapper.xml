@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ilzya.springboot.dao.EmpDao">
+
+    <resultMap id="emp_dept" type="Emp">
+        <id column="emp_id" property="id" />
+        <result column="ename" property="ename" />
+        <result column="job" property="job" />
+        <result column="phone" property="phone" />
+        <result column="inaugural" property="inaugural" />
+        <result column="sal" property="sal" />
+        <result column="carno" property="carno" />
+        <result column="password" property="password" />
+        <result column="deptno" property="deptno" />
+        <result column="accesslevel" property="accesslevel" />
+        <association property="dept" javaType="Dept">
+            <id column="dept_id" property="id"/>
+            <result column="dname" property="dname" />
+            <result column="address" property="address" />
+            <result column="dept_status" property="status" />
+        </association>
+    </resultMap>
+
+    <select id="queryEmpAndDept" resultMap="emp_dept">
+        SELECT
+            e.id as emp_id,
+            e.ename,
+            e.job,
+            e.phone,
+            e.inaugural,
+            e.sal,
+            e.carno,
+            e.password,
+            e.deptno,
+            e.accesslevel,
+            d.id as dept_id,
+            d.dname,
+            d.address,
+            d.status as dept_status
+        FROM emp e
+                 LEFT JOIN dept d ON e.deptno = d.id
+    </select>
+
+    <update id="changeInfo" parameterType="Emp">
+        UPDATE emp
+        <set>
+            <if test="ename != null">
+                ename = #{ename},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="job != null">
+                job = #{job},
+            </if>
+            <if test="inaugural != null">
+                inaugural = #{inaugural},
+            </if>
+            <if test="sal != null">
+                sal = #{sal},
+            </if>
+            <if test="carno != null">
+                carno = #{carno},
+            </if>
+            <if test="deptno != null">
+                deptno = #{deptno},
+            </if>
+            <if test="password != null">
+                password = #{password},
+            </if>
+            <if test="accesslevel != null">
+                accesslevel = #{accesslevel}
+            </if>
+        </set>
+        <where>
+            id = #{id}
+        </where>
+    </update>
+
+    <insert id="addInfo" parameterType="Emp">
+        INSERT INTO emp(ename, phone, job, inaugural, sal, carno, deptno, password, accesslevel)
+        VALUES(#{ename}, #{phone}, #{job}, #{inaugural}, #{sal}, #{carno}, #{deptno}, #{password}, #{accesslevel})
+    </insert>
+
+    <select id="queryByNameAndDeptId" resultMap="emp_dept">
+        SELECT
+        e.id as emp_id,
+        e.ename,
+        e.job,
+        e.phone,
+        e.inaugural,
+        e.sal,
+        e.carno,
+        e.password,
+        e.deptno,
+        e.accesslevel,
+        d.id as dept_id,
+        d.dname,
+        d.address,
+        d.status as dept_status
+        FROM emp e
+        LEFT JOIN dept d ON e.deptno = d.id
+        <where>
+            <if test="ename != null and ename != ''">
+                AND e.ename LIKE CONCAT('%', #{ename}, '%')
+            </if>
+            <if test="deptno != null">
+                AND e.deptno = #{deptno}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据手机号查询员工 -->
+    <select id="queryByPhone" resultType="com.ilzya.springboot.entity.Emp">
+        SELECT * FROM emp WHERE phone = #{phone}
+    </select>
+
+    <!-- 员工注册 -->
+    <insert id="register" parameterType="Emp">
+        INSERT INTO emp(ename, phone, job, inaugural, sal, carno, deptno, password, accesslevel) 
+        VALUES(#{ename}, #{phone}, '待定', null, 0.0, '', null, #{password}, #{accesslevel})
+    </insert>
+
+    <!-- 登录：支持手机号或用户名+密码 -->
+    <select id="login" resultType="com.ilzya.springboot.entity.Emp">
+        SELECT * FROM emp 
+        WHERE (
+            (#{phone} IS NOT NULL AND phone = #{phone})
+            OR 
+            (#{ename} IS NOT NULL AND ename = #{ename})
+        )
+        AND password = #{password}
+        LIMIT 1
+    </select>
+
+</mapper>
