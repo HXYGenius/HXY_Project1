@@ -3,8 +3,8 @@ server:
 
 spring:
   datasource:
-    username: root
-    password: 123456
+    username: **********
+    password: ***************
     url: jdbc:mysql://localhost:3306/staff_manage_system?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=UTC
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
